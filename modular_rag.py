@@ -184,6 +184,9 @@ ROUTES = {
 
 
 def route(question, history):
+    # a follow-up that points back to the chat always needs rewriting, so do not leave it to the model
+    if history and re.search(r"\b(it|its|they|them|this|that|these|those)\b", question.lower()):
+        return "full", "follow-up that refers to the earlier chat"
     options = "\n".join(f'"{k}": {v}' for k, v in ROUTES.items())
     chat = "\n".join(f"{m['role']}: {m['content'][:150]}" for m in history[-4:]) or "(none)"
     prompt = (f"Pick the best pipeline.\n{options}\n\nChat:\n{chat}\n\nQuestion: {question}\n\n"
